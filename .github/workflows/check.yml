@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: CC0-1.0
+# Every pull request and push: the entry files follow the rules the Uvertura client applies.
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tool tests
+        run: python -I -m unittest discover -s tools
+      - name: Check entries
+        run: python -I tools/build_index.py check

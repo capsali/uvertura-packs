@@ -1,0 +1,47 @@
+# The Uvertura app opens this form with game, appid and title filled in ("Suggest to community").
+name: Suggest music for a game
+description: Point to the song that should play for a game. Links only, never audio files.
+title: "Suggest music: "
+labels: [suggestion]
+body:
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      description: The game's name as the store shows it.
+    validations:
+      required: true
+  - type: input
+    id: appid
+    attributes:
+      label: Steam app ID
+      description: For Steam games. Leave empty for other games.
+  - type: input
+    id: store
+    attributes:
+      label: Other store ID
+      description: "GOG or Epic ID, if you know it (for example gog:1207658930)."
+  - type: textarea
+    id: songs
+    attributes:
+      label: Songs
+      description: >-
+        One link per line: a YouTube video, a Steam soundtrack file, a KHInsider track or an https audio address.
+        Official uploads (the publisher, the composer, a "- Topic" channel) are best. Say where the song should start
+        or loop if it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: pack
+    attributes:
+      label: Pack file (optional)
+      description: >-
+        The app saves a .uvpack file. GitHub only takes some file types: rename it to .zip and drop it here. It holds
+        links and trims only.
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Rules
+      options:
+        - label: These are links, not audio files, and I am not sharing anything I may not share.
+          required: true

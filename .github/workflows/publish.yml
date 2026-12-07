@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: CC0-1.0
+# main: build index.json, sign it with the index key (ADR-0027) and publish to GitHub Pages. Nothing unsigned is
+# published: without the INDEX_SIGNING_KEY secret the job stops.
+name: publish
+on:
+  push:
+    branches: [main]
+    paths: ["packs/**", "tools/**", "keys/**", ".github/workflows/publish.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: python -I tools/build_index.py build --out site
+      - name: Sign
+        env:
+          INDEX_SIGNING_KEY: ${{ secrets.INDEX_SIGNING_KEY }}
+        run: |
+          if [ -z "$INDEX_SIGNING_KEY" ] || [ ! -s keys/index.pub ]; then
+            echo "::error::No index key yet (INDEX_SIGNING_KEY secret and keys/index.pub, see keys/README.md)"
+            exit 1
+          fi
+          sudo apt-get install -y --no-install-recommends minisign
+          umask 077
+          key="$RUNNER_TEMP/index.key"
+          printf '%s\n' "$INDEX_SIGNING_KEY" > "$key"
+          minisign -S -s "$key" -m site/index.json -x site/index.json.minisig \
+            -t "timestamp:$(date +%s)	file:index.json	commit:${GITHUB_SHA}" < /dev/null
+          rm -f "$key"
+          minisign -V -p keys/index.pub -m site/index.json -x site/index.json.minisig
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

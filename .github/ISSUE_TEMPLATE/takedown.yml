@@ -1,0 +1,25 @@
+name: Remove an entry (takedown)
+description: Ask for a reference to be removed, for example as a rights holder. See TAKEDOWN.md.
+title: "Takedown: "
+labels: [takedown]
+body:
+  - type: input
+    id: entry
+    attributes:
+      label: Entry
+      description: The file in packs/ or the game name.
+    validations:
+      required: true
+  - type: textarea
+    id: refs
+    attributes:
+      label: References to remove
+      description: The links or refs, one per line.
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Reason
+    validations:
+      required: true

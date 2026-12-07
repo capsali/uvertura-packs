@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/capsali/uvertura/packs-schema/uvertura.index-v1.schema.json",
+  "title": "Uvertura community index (uvertura.index/v1) and entry files (uvertura.index-entry/v1)",
+  "description": "index.json (signed with the index key, ADR-0027) and packs/<gameKey>.json (doc 14, F-39, ADR-0033). Validate an entry file against #/$defs/entry.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "generatedAt", "games"],
+  "properties": {
+    "schema": { "const": "uvertura.index/v1" },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "grows with every build; clients refuse an older one"
+    },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "games": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]{0,99}$" },
+      "additionalProperties": { "$ref": "#/$defs/indexGame" }
+    }
+  },
+  "$defs": {
+    "ids": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "steam": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1, "maximum": 4294967295 }
+        },
+        "gog": { "type": "array", "items": { "type": "string" } },
+        "epic": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "indexGame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha256", "items", "ids", "names"],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "of packs/<gameKey>.json"
+        },
+        "items": { "type": "integer", "minimum": 0 },
+        "ids": { "$ref": "#/$defs/ids" },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "rating": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["n", "mean"],
+      "properties": {
+        "n": { "type": "integer", "minimum": 0 },
+        "mean": { "type": "number", "minimum": 1, "maximum": 5 }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "gameKey", "ids", "names", "items"],
+      "properties": {
+        "schema": { "const": "uvertura.index-entry/v1" },
+        "gameKey": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,99}$" },
+        "ids": { "$ref": "#/$defs/ids" },
+        "names": { "type": "array", "items": { "type": "string" } },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/entryItem" } },
+        "ratings": { "type": "object", "additionalProperties": { "$ref": "#/$defs/rating" } }
+      }
+    },
+    "entryItem": {
+      "description": "a pack item (uvertura.pack-v1 #/$defs/item) without audio, plus its standing",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "title", "startMs", "endMs", "gainDb", "status"],
+      "properties": {
+        "ref": { "type": "string", "pattern": "^(youtube:|soundtrack:|khinsider:|url:https://)" },
+        "title": { "type": "string" },
+        "durationMs": { "type": "integer", "minimum": 0 },
+        "startMs": { "type": "integer", "minimum": 0 },
+        "endMs": { "type": "integer", "minimum": 0 },
+        "loop": { "$ref": "uvertura.pack-v1.schema.json#/$defs/loop" },
+        "gainDb": { "type": "number", "minimum": -40, "maximum": 12 },
+        "loudnessLufs": { "type": "number" },
+        "enabled": { "type": "boolean" },
+        "status": { "enum": ["curated", "rated", "uncurated"] },
+        "rating": { "oneOf": [{ "$ref": "#/$defs/rating" }, { "type": "null" }] },
+        "contributors": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

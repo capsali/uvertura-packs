@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/capsali/uvertura/packs-schema/uvertura.pack-v1.schema.json",
+  "title": "Uvertura pack manifest (uvertura.pack/v1)",
+  "description": "manifest.json of a .uvpack zip (doc 14, F-38). Files sit under art/ and audio/ only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "name", "createdAt", "app", "personal", "games"],
+  "properties": {
+    "schema": { "const": "uvertura.pack/v1" },
+    "id": { "type": "string", "pattern": "^pk_" },
+    "name": { "type": "string", "minLength": 1 },
+    "author": { "type": "string" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version"],
+      "properties": { "version": { "type": "string" } }
+    },
+    "personal": {
+      "type": "boolean",
+      "description": "true = may carry local, server and other personal refs and audio files"
+    },
+    "deviceId": { "type": "string" },
+    "seq": { "type": "integer", "minimum": 0 },
+    "pairing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "audioloaderPack": { "type": "string" } }
+    },
+    "games": { "type": "array", "items": { "$ref": "#/$defs/game" } },
+    "scenes": { "type": "array", "items": { "$ref": "#/$defs/scene" } }
+  },
+  "$defs": {
+    "game": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "playlist", "items"],
+      "properties": {
+        "appid": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+        "kind": { "enum": ["steam", "nonsteam"] },
+        "name": { "type": "string" },
+        "nameKey": {
+          "type": "string",
+          "description": "normalised name, matched on import (non-Steam games)"
+        },
+        "playlist": { "$ref": "#/$defs/playlist" },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/item" } }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "steam" } } },
+          "then": { "required": ["appid"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "nonsteam" } } },
+          "then": { "required": ["nameKey"], "not": { "required": ["appid"] } }
+        }
+      ]
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "playlist", "items"],
+      "properties": {
+        "key": { "type": "string", "minLength": 1, "not": { "pattern": "^game:" } },
+        "playlist": { "$ref": "#/$defs/playlist" },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/item" } }
+      }
+    },
+    "playlist": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "loop", "volumeDb", "clipMs", "fallthrough"],
+      "properties": {
+        "mode": { "enum": ["ordered", "shuffle", "smart"] },
+        "loop": { "enum": ["playlist", "track", "none"] },
+        "volumeDb": { "type": "number", "minimum": -40, "maximum": 12 },
+        "clipMs": { "type": ["integer", "null"], "minimum": 0 },
+        "fallthrough": { "type": "boolean" }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "title", "startMs", "endMs", "gainDb"],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "description": "canonical SourceRef (doc 08); url: refs are https only"
+        },
+        "title": { "type": "string" },
+        "durationMs": { "type": "integer", "minimum": 0 },
+        "startMs": { "type": "integer", "minimum": 0 },
+        "endMs": { "type": "integer", "minimum": 0, "description": "0 = to the end" },
+        "loop": { "$ref": "#/$defs/loop" },
+        "gainDb": { "type": "number", "minimum": -40, "maximum": 12 },
+        "loudnessLufs": { "type": "number" },
+        "enabled": { "type": "boolean", "description": "absent = on" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "audio": {
+          "type": "string",
+          "pattern": "^audio/[^/]+$",
+          "description": "personal packs only"
+        }
+      }
+    },
+    "loop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["startMs", "endMs", "fadeInMs", "fadeOutMs", "repeat", "crossfade"],
+      "properties": {
+        "startMs": { "type": "integer", "minimum": 0 },
+        "endMs": { "type": "integer", "minimum": 0 },
+        "fadeInMs": { "type": "integer", "minimum": 0 },
+        "fadeOutMs": { "type": "integer", "minimum": 0 },
+        "repeat": { "type": "integer", "minimum": 0 },
+        "crossfade": { "type": "boolean" }
+      }
+    }
+  }
+}
