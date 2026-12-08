@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: CC0-1.0
+# Template for the ratings service. Fill database_id after `wrangler d1 create uvertura-ratings`.
+# Secrets are never in this file:
+#   npx wrangler secret put HMAC_KEY       # 32+ random bytes; changing it resets every install and IP hash
+#   npx wrangler secret put EXPORT_TOKEN   # the bot's bearer token for GET /v1/export
+name = "uvertura-ratings"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "uvertura-ratings"
+database_id = "REPLACE-WITH-THE-D1-DATABASE-ID"
+
+[triggers]
+crons = ["17 3 * * *"] # daily cleanup: IP hashes after 7 days, old counters
+
+[observability]
+enabled = false # no request logs with addresses

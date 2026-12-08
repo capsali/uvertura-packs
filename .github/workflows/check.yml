@@ -19,3 +19,8 @@ jobs:
         run: python -I -m unittest discover -s tools
       - name: Check entries
         run: python -I tools/build_index.py check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Ratings Worker tests
+        run: node --test ratings-worker/test

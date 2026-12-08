@@ -21,6 +21,10 @@ is on: for each game, links to the song that should play on its page. Uvertura p
 Only plain downloads of `index.json`, its signature and the files of games you have. No library list and no account
 data. The list is off until you turn it on.
 
+## Match ratings
+`ratings-worker/` is the small service behind Uvertura's "Share my ratings" (off by default): see its
+[README](ratings-worker/README.md).
+
 ## Removing an entry
 See [TAKEDOWN.md](TAKEDOWN.md).
 
