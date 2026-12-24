@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: CC0-1.0
 # main: build index.json, sign it with the index key (ADR-0027) and publish to GitHub Pages. Nothing unsigned is
-# published: without the INDEX_SIGNING_KEY secret the job stops.
+# published: without the INDEX_SIGNING_KEY secret the job fails, and before the first key exists nothing runs.
 name: publish
 on:
   push:
@@ -15,7 +15,20 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
+  key:
+    runs-on: ubuntu-24.04
+    outputs:
+      ready: ${{ steps.key.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: key
+        run: |
+          if [ -s keys/index.pub ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else
+            echo "::notice::No index key yet, nothing to publish (keys/README.md)"
+          fi
   build:
+    needs: key
+    if: needs.key.outputs.ready == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
