@@ -3,11 +3,9 @@
 `index.pub` is the public half of the **index key** (ADR-0027 of Uvertura). The Uvertura core embeds the same public
 key (`core/internal/community/index.pub`) and refuses an index signed by any other key, including the release key.
 
-Set up once (Uvertura task P4-21), on the maintainer's machine:
-1. `minisign -G -W -p index.pub -s index.key` (no password: CI signs without a prompt).
-2. Put the whole content of `index.key` into the repository secret `INDEX_SIGNING_KEY`, then delete `index.key`
-   or keep it offline. Never commit it.
-3. Commit `index.pub` here and the same line in Uvertura's `core/internal/community/index.pub`.
+Set up on 2026-12-24 with Uvertura's `scripts/keys-setup.sh`, on the maintainer's machine: the secret half exists only as
+this repository's `INDEX_SIGNING_KEY` secret. It is an Ed25519 key (`minisign -G -E` with minisign 2.x). Never commit a
+secret key.
 
-Rotation: add the next key to Uvertura's `index.pub` (current + next), ship a release, then switch the secret and
-this file. Until a key exists, the publish workflow stops before publishing anything.
+Rotation or a lost key: add the next key to Uvertura's `index.pub` (current + next), ship a release, then switch the secret and
+this file.
