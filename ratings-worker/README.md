@@ -26,7 +26,7 @@ design; this folder is the code. No dependencies.
 
 ## Test
 ```
-node --test ratings-worker/test
+node --test "ratings-worker/test/*.test.js"
 ```
 Node 22.5 or newer; the tests run the Worker against `node:sqlite` in place of D1.
 
